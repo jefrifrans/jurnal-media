@@ -1,0 +1,135 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Rahwana — Hub</title>
+  <link rel="stylesheet" href="/static/css/style.css">
+</head>
+
+{% macro gunungan(cls='') %}
+<svg class="gunungan {{ cls }}" viewBox="0 0 200 300" fill="none" aria-hidden="true">
+  <path class="gn-body" d="M100,6 C60,60 20,120 24,175 C27,222 40,258 55,284 L145,284 C160,258 173,222 176,175 C180,120 140,60 100,6 Z"/>
+  <path class="gn-inner" d="M100,40 C72,80 46,124 49,172 C51,214 62,246 74,270 L126,270 C138,246 149,214 151,172 C154,124 128,80 100,40 Z"/>
+  <path class="gn-arch" d="M78,284 C78,236 84,208 100,190 C116,208 122,236 122,284"/>
+  <circle class="gn-dot" cx="100" cy="120" r="7"/>
+  <path class="gn-stem" d="M100,150 L100,284"/>
+</svg>
+{% endmacro %}
+
+<body class="public landing">
+  <header class="public-header">
+    <a href="/" class="site-brand"><span class="brand-mark">R</span> Rahwana</a>
+    <nav class="lp-nav">
+      <a href="/cari" class="lp-nav-link">Cari Jurnal</a>
+      {% if current_user %}
+      <a href="/akun/bookmark" class="link-admin">★ Bookmark</a>
+      <form action="/keluar" method="post" class="header-form"><button type="submit" class="link-admin">Keluar</button></form>
+      {% else %}
+      <a href="/masuk" class="link-admin">Masuk</a>
+      <a href="/daftar" class="link-admin">Daftar</a>
+      {% endif %}
+    </nav>
+  </header>
+
+  <!-- ===================== HERO ===================== -->
+  <section class="lp-hero">
+    <div class="lp-hero-copy">
+      <span class="lp-eyebrow">Database Jurnal Ilmiah Indonesia</span>
+      <h1 class="lp-title">Satu pintu menuju<br><em>ribuan jurnal</em> ilmiah.</h1>
+      <p class="lp-lead">
+        Cari, bandingkan, dan hubungi jurnal terakreditasi SINTA lintas bidang ilmu.
+      </p>
+      <div class="lp-cta">
+        <a href="/cari" class="btn btn-primary btn-lg">Mulai Menelusuri →</a>
+        <a href="#bidang" class="btn btn-ghost btn-lg">Jelajahi Bidang</a>
+      </div>
+
+    </div>
+
+    <div class="lp-hero-art" aria-hidden="true">
+      <div class="lp-kayon-panel">
+        <span class="lp-kayon-glow"></span>
+        <img class="lp-kayon" src="/static/uploads/img/rahwana.png" alt="" width="1125" height="1440">
+        <span class="lp-kayon-caption">RAHWANA</span>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===================== BIDANG ===================== -->
+  {% set icons = {
+    "Teknik": "⚙", "Sains": "🔬", "Kedokteran": "⚕", "Sosial Humaniora": "🏛",
+    "Ekonomi": "📈", "Pendidikan": "🎓", "Hukum": "⚖", "Pertanian": "🌾"
+  } %}
+  <section class="lp-section" id="bidang">
+    <div class="lp-section-head">
+      <span class="lp-eyebrow gold">Jelajahi Bidang</span>
+      <h2>Mulai dari bidangmu</h2>
+      <p>Delapan rumpun ilmu, satu titik masuk. Pilih satu untuk melihat jurnalnya.</p>
+    </div>
+    <div class="lp-bidang-grid">
+      {% for b in bidang_options %}
+      <a class="lp-bidang-card" href="/cari?bidang={{ b | urlencode }}">
+        <span class="lp-bidang-ico">{{ icons.get(b, "📚") }}</span>
+        <span class="lp-bidang-name">{{ b }}</span>
+        <span class="lp-bidang-go">Lihat jurnal →</span>
+      </a>
+      {% endfor %}
+    </div>
+  </section>
+
+  <!-- ===================== KENAPA ===================== -->
+  <section class="lp-section lp-why">
+    <div class="lp-section-head">
+      <span class="lp-eyebrow gold">Kenapa Rahwana</span>
+      <h2>Bukan sekadar daftar tautan</h2>
+    </div>
+    <div class="lp-why-grid">
+      <div class="lp-feature">
+        <span class="lp-feature-ico">✓</span>
+        <h3>Terkurasi</h3>
+        <p>Setiap jurnal ditinjau dan dimasukkan oleh admin — bukan hasil pungutan mentah.</p>
+      </div>
+      <div class="lp-feature">
+        <span class="lp-feature-ico">⌕</span>
+        <h3>Filter yang tajam</h3>
+        <p>Saring berdasarkan peringkat SINTA, bidang ilmu, dan biaya publikasi dalam sekali klik.</p>
+      </div>
+      <div class="lp-feature">
+        <span class="lp-feature-ico">✉</span>
+        <h3>Langsung terhubung</h3>
+        <p>Dapatkan kontak pengelola dan tautan resmi tiap jurnal untuk mulai mengirim naskah.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===================== SINTA ===================== -->
+  <section class="lp-section lp-sinta">
+    <div class="lp-section-head">
+      <span class="lp-eyebrow gold">Akreditasi</span>
+      <h2>Dari S1 hingga S6</h2>
+      <p>Peringkat SINTA menandai mutu akreditasi jurnal nasional — S1 tertinggi, S6 terendah.</p>
+    </div>
+    <div class="lp-sinta-row">
+      {% for s in sinta_options %}
+      <a href="/cari?sinta={{ s }}" class="lp-sinta-chip">
+        <span class="badge sinta sinta-{{ s }}">{{ s }}</span>
+      </a>
+      {% endfor %}
+    </div>
+  </section>
+
+  <!-- ===================== CTA BAND ===================== -->
+  <section class="lp-band">
+    {{ gunungan('lp-band-mark') }}
+    <h2>Siap menemukan tempat terbaik untuk publikasimu?</h2>
+    <a href="/cari" class="btn btn-lg lp-band-btn">Cari Jurnal Sekarang →</a>
+  </section>
+
+  <footer class="public-footer">
+    <p><strong>Rahwana-Hub</strong> </p>
+  </footer>
+
+  <script src="/static/js/main.js"></script>
+</body>
+</html>

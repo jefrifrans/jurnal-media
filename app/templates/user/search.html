@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Rahwana-hub</title>
+  <link rel="stylesheet" href="/static/css/style.css">
+</head>
+<body class="public">
+  {% include "user/_header.html" %}
+
+  <section class="hero hero--lg">
+    <div class="hero-glow" aria-hidden="true"></div>
+    <div class="hero-inner">
+      <h1 class="hero-title">Jelajahi ribuan jurnal<br>dalam satu <span class="hl">Rahwana</span></h1>
+      <p class="hero-sub">Temukan jurnal terakreditasi berdasarkan nama, bidang ilmu, peringkat SINTA, dan biaya publikasi — cepat, tanpa perlu login.</p>
+
+      <form id="searchForm" class="search-box">
+        <div class="search-bar">
+          <span class="search-ico">⌕</span>
+          <input type="text" id="q" name="q" placeholder="Cari nama jurnal…" autocomplete="off">
+        </div>
+        <div class="filters">
+          <select id="sinta" name="sinta">
+            <option value="">Semua SINTA</option>
+            {% for s in sinta_options %}<option value="{{ s }}">{{ s }}</option>{% endfor %}
+          </select>
+          <select id="bidang" name="bidang">
+            <option value="">Semua Bidang</option>
+            {% for b in bidang_options %}<option value="{{ b }}">{{ b }}</option>{% endfor %}
+          </select>
+          <select id="fee" name="fee">
+            <option value="">Semua Biaya</option>
+            <option value="gratis">Gratis</option>
+            <option value="berbayar">Berbayar</option>
+          </select>
+        </div>
+      </form>
+
+      <div class="hero-chips">
+        <span class="chips-label">Populer:</span>
+        {% for b in bidang_options[:6] %}
+        <button type="button" class="chip js-chip" data-bidang="{{ b }}">{{ b }}</button>
+        {% endfor %}
+      </div>
+
+      {% if current_user %}
+      <div class="save-search-row">
+        <button type="button" id="saveSearchBtn" class="btn btn-sm btn-ghost">☆ Simpan pencarian ini</button>
+        <span id="saveSearchMsg" class="muted" hidden>Tersimpan ✓ · <a href="/akun/riwayat">lihat riwayat</a></span>
+      </div>
+      {% endif %}
+    </div>
+  </section>
+
+  <main class="results-region">
+    <div id="results" class="results" data-endpoint="/api/search">
+      <div class="results-loading">Memuat jurnal…</div>
+    </div>
+  </main>
+
+  <footer class="public-footer">
+    <p><strong>Rahwana</strong> · Database Jurnal Ilmiah Indonesia</p>
+  </footer>
+
+  <script src="/static/js/main.js"></script>
+</body>
+</html>

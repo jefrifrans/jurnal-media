@@ -1,0 +1,101 @@
+{% extends "admin/base_sidebar.html" %}
+{% set editing = journal is not none %}
+{% block title %}{{ "Edit" if editing else "Tambah" }} Jurnal{% endblock %}
+{% block heading %}{{ "Edit Jurnal" if editing else "Tambah Jurnal" }}{% endblock %}
+{% block content %}
+<form
+  id="journalForm"
+  class="journal-form"
+  enctype="multipart/form-data"
+  data-method="{{ 'PUT' if editing else 'POST' }}"
+  data-action="{{ ('/api/journals/' ~ journal.id) if editing else '/api/journals' }}"
+>
+  <div id="formError" class="alert-error" hidden></div>
+
+  <div class="form-grid">
+    <div class="form-main">
+      <label class="req">
+        Nama Jurnal
+        <input type="text" name="nama_jurnal" required value="{{ journal.nama_jurnal if editing else '' }}">
+      </label>
+
+      <div class="field-row">
+        <label>ISSN
+          <input type="text" name="issn" value="{{ journal.issn or '' if editing else '' }}">
+        </label>
+        <label>E-ISSN
+          <input type="text" name="e_issn" value="{{ journal.e_issn or '' if editing else '' }}">
+        </label>
+      </div>
+
+      <div class="field-row">
+        <label>SINTA Score
+          <select name="sinta_score">
+            <option value="">— Tidak ada —</option>
+            {% for s in sinta_options %}
+            <option value="{{ s }}" {{ 'selected' if editing and journal.sinta_score == s }}>{{ s }}</option>
+            {% endfor %}
+          </select>
+        </label>
+        <label>Bidang Ilmu
+          <input type="text" name="bidang_ilmu" value="{{ journal.bidang_ilmu or '' if editing else '' }}">
+        </label>
+      </div>
+
+      <label>Penerbit
+        <input type="text" name="penerbit" value="{{ journal.penerbit or '' if editing else '' }}">
+      </label>
+
+      <div class="field-row">
+        <label>Frekuensi Terbit
+          <input type="text" name="frequency" placeholder="mis. 2x/tahun" value="{{ journal.frequency or '' if editing else '' }}">
+        </label>
+        <label>Fee Publikasi
+          <input type="text" name="fee" placeholder="mis. Gratis / Rp 500.000" value="{{ journal.fee or '' if editing else '' }}">
+        </label>
+      </div>
+
+      <label>URL Jurnal
+        <input type="url" name="url" placeholder="https://..." value="{{ journal.url or '' if editing else '' }}">
+      </label>
+
+      <div class="field-row">
+        <label>Contact Person
+          <input type="text" name="contact_person" value="{{ journal.contact_person or '' if editing else '' }}">
+        </label>
+        <label>Kontak (email/HP)
+          <input type="text" name="contact_info" value="{{ journal.contact_info or '' if editing else '' }}">
+        </label>
+      </div>
+
+      <label>No. SK Akreditasi
+        <input type="text" name="akreditasi_no" value="{{ journal.akreditasi_no or '' if editing else '' }}">
+      </label>
+    </div>
+
+    <div class="form-side">
+      <div class="cover-picker">
+        <div class="cover-preview" id="coverPreview">
+          {% if editing and journal.cover_image %}
+          <img src="/static/uploads/covers/{{ journal.cover_image }}" alt="Cover">
+          {% else %}
+          <span class="cover-ph-lg">{{ (journal.nama_jurnal if editing else 'JI') | initials }}</span>
+          {% endif %}
+        </div>
+        <label class="file-label">
+          Cover (JPG/PNG/WEBP, maks 2 MB)
+          <input type="file" name="cover" accept="image/jpeg,image/png,image/webp" id="coverInput">
+        </label>
+        {% if editing and journal.cover_image %}
+        <p class="muted small">Kosongkan untuk mempertahankan cover saat ini.</p>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+
+  <div class="form-actions">
+    <button type="submit" class="btn btn-primary">{{ "Simpan Perubahan" if editing else "Simpan Jurnal" }}</button>
+    <a href="/admin/journals" class="btn btn-ghost">Batal</a>
+  </div>
+</form>
+{% endblock %}

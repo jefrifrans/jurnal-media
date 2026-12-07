@@ -1,0 +1,54 @@
+{% extends "admin/base_sidebar.html" %}
+{% block title %}Daftar Jurnal{% endblock %}
+{% block heading %}Daftar Jurnal{% endblock %}
+{% block content %}
+<div class="list-head">
+  <span class="muted">{{ journals|length }} jurnal</span>
+  <a href="/admin/journals/new" class="btn btn-primary">＋ Tambah Jurnal</a>
+</div>
+
+{% if journals %}
+<div class="table-wrap">
+  <table class="data-table">
+    <thead>
+      <tr>
+        <th>Cover</th>
+        <th>Nama Jurnal</th>
+        <th>SINTA</th>
+        <th>Bidang</th>
+        <th>Penerbit</th>
+        <th>Fee</th>
+        <th class="col-actions">Aksi</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for j in journals %}
+      <tr>
+        <td>
+          {% if j.cover_image %}
+          <img class="cover-thumb" src="/static/uploads/covers/{{ j.cover_image }}" alt="">
+          {% else %}
+          <span class="cover-thumb cover-ph">{{ j.nama_jurnal | initials }}</span>
+          {% endif %}
+        </td>
+        <td><a href="/journals/{{ j.id }}" target="_blank">{{ j.nama_jurnal }}</a></td>
+        <td>{% if j.sinta_score %}<span class="badge sinta sinta-{{ j.sinta_score }}">{{ j.sinta_score }}</span>{% else %}<span class="muted">—</span>{% endif %}</td>
+        <td>{{ j.bidang_ilmu or "—" }}</td>
+        <td>{{ j.penerbit or "—" }}</td>
+        <td>{{ j.fee or "—" }}</td>
+        <td class="col-actions">
+          <a href="/admin/journals/{{ j.id }}/edit" class="btn btn-sm btn-ghost">Edit</a>
+          <button class="btn btn-sm btn-danger js-delete" data-id="{{ j.id }}" data-nama="{{ j.nama_jurnal }}">Hapus</button>
+        </td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% else %}
+<div class="empty-state">
+  <p>Belum ada jurnal.</p>
+  <a href="/admin/journals/new" class="btn btn-primary">Tambah jurnal pertama</a>
+</div>
+{% endif %}
+{% endblock %}

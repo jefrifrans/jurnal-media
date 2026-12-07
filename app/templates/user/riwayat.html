@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Riwayat pencarian · Rahwana</title>
+  <link rel="stylesheet" href="/static/css/style.css">
+</head>
+<body class="public">
+  {% include "user/_header.html" %}
+
+  <main class="results-region account-wrap">
+    <div class="account-head">
+      <h1>Riwayat pencarian</h1>
+      <nav class="account-tabs">
+        <a href="/akun/bookmark">★ Bookmark</a>
+        <a href="/akun/riwayat" class="is-active">Riwayat pencarian</a>
+      </nav>
+    </div>
+
+    {% if searches %}
+    <ul class="history-list">
+      {% for s in searches %}
+      {% set params = [] %}
+      {% if s.q %}{% set _ = params.append('q=' ~ (s.q | urlencode)) %}{% endif %}
+      {% if s.sinta %}{% set _ = params.append('sinta=' ~ (s.sinta | urlencode)) %}{% endif %}
+      {% if s.bidang %}{% set _ = params.append('bidang=' ~ (s.bidang | urlencode)) %}{% endif %}
+      {% if s.fee %}{% set _ = params.append('fee=' ~ (s.fee | urlencode)) %}{% endif %}
+      <li class="history-item" data-id="{{ s.id }}">
+        <a class="history-query" href="/cari{% if params %}?{{ params | join('&') }}{% endif %}">
+          {% if s.q %}<strong>"{{ s.q }}"</strong>{% else %}<strong>Semua jurnal</strong>{% endif %}
+          <span class="history-filters">
+            {% if s.sinta %}<span class="badge sinta sinta-{{ s.sinta }}">{{ s.sinta }}</span>{% endif %}
+            {% if s.bidang %}<span class="chip-static">{{ s.bidang }}</span>{% endif %}
+            {% if s.fee %}<span class="chip-static">{{ s.fee }}</span>{% endif %}
+          </span>
+        </a>
+        <button type="button" class="btn btn-sm btn-danger js-delete-search" data-id="{{ s.id }}">Hapus</button>
+      </li>
+      {% endfor %}
+    </ul>
+    {% else %}
+    <div class="empty-state">
+      <p>Belum ada pencarian tersimpan. Di halaman pencarian, klik ☆ Simpan pencarian ini.</p>
+      <a href="/cari" class="btn btn-primary">Cari jurnal</a>
+    </div>
+    {% endif %}
+  </main>
+
+  <footer class="public-footer">
+    <p><strong>Rahwana</strong> · Database Jurnal Ilmiah Indonesia</p>
+  </footer>
+
+  <script src="/static/js/main.js"></script>
+</body>
+</html>

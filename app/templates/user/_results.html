@@ -1,0 +1,39 @@
+{% if journals %}
+<div class="results-meta">{{ total }} jurnal ditemukan</div>
+<div class="card-grid">
+  {% for j in journals %}
+  <a class="journal-card" href="/journals/{{ j.id }}">
+    <div class="card-cover">
+      {% if j.cover_image %}
+      <img src="/static/uploads/covers/{{ j.cover_image }}" alt="Cover {{ j.nama_jurnal }}" loading="lazy">
+      {% else %}
+      <span class="cover-ph-lg">{{ j.nama_jurnal | initials }}</span>
+      {% endif %}
+      {% if j.sinta_score %}<span class="badge sinta sinta-{{ j.sinta_score }} card-badge">{{ j.sinta_score }}</span>{% endif %}
+    </div>
+    <div class="card-body">
+      <h3>{{ j.nama_jurnal }}</h3>
+      {% if j.penerbit %}<p class="card-pub">{{ j.penerbit }}</p>{% endif %}
+      <div class="card-meta">
+        {% if j.frequency %}<span>🗓 {{ j.frequency }}</span>{% endif %}
+        {% if j.fee %}
+        <span class="badge fee {{ 'fee-free' if 'gratis' in j.fee|lower or 'free' in j.fee|lower else 'fee-paid' }}">{{ j.fee }}</span>
+        {% endif %}
+      </div>
+    </div>
+  </a>
+  {% endfor %}
+</div>
+
+{% if has_prev or has_next %}
+<div class="pagination">
+  <button class="btn btn-ghost btn-sm js-page" data-page="{{ page - 1 }}" {{ 'disabled' if not has_prev }}>← Sebelumnya</button>
+  <span class="page-indicator">Halaman {{ page }}</span>
+  <button class="btn btn-ghost btn-sm js-page" data-page="{{ page + 1 }}" {{ 'disabled' if not has_next }}>Berikutnya →</button>
+</div>
+{% endif %}
+{% else %}
+<div class="empty-state">
+  <p>Tidak ada jurnal yang cocok dengan pencarianmu.</p>
+</div>
+{% endif %}

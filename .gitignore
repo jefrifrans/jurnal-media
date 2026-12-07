@@ -1,0 +1,15 @@
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+*.db
+.env
+app/static/uploads/covers/*
+!app/static/uploads/covers/.keep
+.rtk
+*.md
+CLAUDE.md
+PRD-Database-Jurnal-Indonesia.md
+README.md
+seed_admin.py
+seed_journals.py

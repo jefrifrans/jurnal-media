@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>{{ journal.nama_jurnal }} · Rahwana</title>
+  <link rel="stylesheet" href="/static/css/style.css">
+</head>
+<body class="public">
+  {% include "user/_header.html" %}
+
+  <main class="detail-wrap">
+    <a href="/cari" class="back-link">← Kembali ke pencarian</a>
+
+    <div class="detail-card">
+      <div class="detail-cover">
+        {% if journal.cover_image %}
+        <img src="/static/uploads/covers/{{ journal.cover_image }}" alt="Cover {{ journal.nama_jurnal }}">
+        {% else %}
+        <span class="cover-ph-lg">{{ journal.nama_jurnal | initials }}</span>
+        {% endif %}
+      </div>
+
+      <div class="detail-info">
+        <div class="detail-badges">
+          {% if journal.sinta_score %}<span class="badge sinta sinta-{{ journal.sinta_score }}">SINTA {{ journal.sinta_score }}</span>{% endif %}
+          {% if journal.fee %}<span class="badge fee {{ 'fee-free' if 'gratis' in journal.fee|lower or 'free' in journal.fee|lower else 'fee-paid' }}">{{ journal.fee }}</span>{% endif %}
+        </div>
+        <h1>{{ journal.nama_jurnal }}</h1>
+        {% if journal.penerbit %}<p class="detail-pub">Diterbitkan oleh {{ journal.penerbit }}</p>{% endif %}
+
+        <dl class="detail-facts">
+          {% if journal.bidang_ilmu %}<div><dt>Bidang Ilmu</dt><dd>{{ journal.bidang_ilmu }}</dd></div>{% endif %}
+          {% if journal.issn %}<div><dt>ISSN</dt><dd>{{ journal.issn }}</dd></div>{% endif %}
+          {% if journal.e_issn %}<div><dt>E-ISSN</dt><dd>{{ journal.e_issn }}</dd></div>{% endif %}
+          {% if journal.frequency %}<div><dt>Frekuensi</dt><dd>{{ journal.frequency }}</dd></div>{% endif %}
+          {% if journal.akreditasi_no %}<div><dt>SK Akreditasi</dt><dd>{{ journal.akreditasi_no }}</dd></div>{% endif %}
+          {% if journal.contact_person %}<div><dt>Contact Person</dt><dd>{{ journal.contact_person }}{% if journal.contact_info %} · {{ journal.contact_info }}{% endif %}</dd></div>{% endif %}
+        </dl>
+
+        <div class="detail-actions">
+          {% if journal.url %}
+          <a href="{{ journal.url }}" target="_blank" rel="noopener" class="btn btn-primary btn-lg">Kunjungi Jurnal ↗</a>
+          {% endif %}
+          {% if current_user %}
+          <button type="button" id="bookmarkBtn" class="btn btn-lg btn-ghost{{ ' is-bookmarked' if is_bookmarked }}"
+                  data-id="{{ journal.id }}" aria-pressed="{{ 'true' if is_bookmarked else 'false' }}">
+            <span class="bm-star">{{ '★' if is_bookmarked else '☆' }}</span>
+            <span class="bm-label">{{ 'Tersimpan' if is_bookmarked else 'Bookmark' }}</span>
+          </button>
+          {% else %}
+          <a href="/masuk" class="btn btn-lg btn-ghost">☆ Masuk untuk bookmark</a>
+          {% endif %}
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <footer class="public-footer">
+    <p><strong>Rahwana</strong> · Database Jurnal Ilmiah Indonesia</p>
+  </footer>
+
+  <script src="/static/js/main.js"></script>
+</body>
+</html>

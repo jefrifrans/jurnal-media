@@ -1,0 +1,41 @@
+{% extends "admin/base_sidebar.html" %}
+{% block title %}Kelola User{% endblock %}
+{% block heading %}Kelola User{% endblock %}
+{% block content %}
+<div class="list-head">
+  <span class="muted">{{ users|length }} user terdaftar</span>
+</div>
+
+{% if users %}
+<div class="table-wrap">
+  <table class="data-table">
+    <thead>
+      <tr>
+        <th>Nama Lengkap</th>
+        <th>Email</th>
+        <th>Bookmark</th>
+        <th>Terdaftar</th>
+        <th class="col-actions">Aksi</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for u, jml_bookmark in users %}
+      <tr>
+        <td>{{ u.nama_lengkap }}</td>
+        <td>{{ u.email }}</td>
+        <td>{{ jml_bookmark }}</td>
+        <td>{{ u.created_at.strftime('%d %b %Y') if u.created_at else '—' }}</td>
+        <td class="col-actions">
+          <button class="btn btn-sm btn-danger js-delete-user" data-id="{{ u.id }}" data-nama="{{ u.nama_lengkap }}">Hapus</button>
+        </td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% else %}
+<div class="empty-state">
+  <p>Belum ada user terdaftar.</p>
+</div>
+{% endif %}
+{% endblock %}

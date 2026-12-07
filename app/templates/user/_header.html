@@ -1,0 +1,16 @@
+<header class="public-header">
+  <a href="/" class="site-brand"><span class="brand-mark">R</span> Rahwana</a>
+  <nav class="header-nav">
+    {% if current_user %}
+    <a href="/akun/bookmark" class="link-admin">★ Bookmark</a>
+    <a href="/akun/riwayat" class="link-admin">Riwayat</a>
+    <span class="header-user">{{ current_user.nama_lengkap }}</span>
+    <form action="/keluar" method="post" class="header-form">
+      <button type="submit" class="link-admin">Keluar</button>
+    </form>
+    {% else %}
+    <a href="/masuk" class="link-admin">Masuk</a>
+    <a href="/daftar" class="link-admin">Daftar</a>
+    {% endif %}
+  </nav>
+</header>

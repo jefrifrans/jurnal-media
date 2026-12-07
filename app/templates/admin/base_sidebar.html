@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>{% block title %}Admin{% endblock %} · Rahwana</title>
+  <link rel="stylesheet" href="/static/css/style.css">
+</head>
+<body class="admin">
+  <button class="sidebar-toggle" id="sidebarToggle" aria-label="Menu">☰</button>
+  <aside class="sidebar" id="sidebar">
+    <div class="sidebar-brand">
+      <span class="brand-mark">R</span>
+      <div>
+        <strong>Rahwana</strong>
+        <small>Panel Admin</small>
+      </div>
+    </div>
+    <nav class="sidebar-nav">
+      <a href="/admin" class="{{ 'active' if active == 'dashboard' }}">
+        <span class="nav-ico">▦</span> Dashboard
+      </a>
+      <a href="/admin/journals" class="{{ 'active' if active == 'journals' }}">
+        <span class="nav-ico">≣</span> Daftar Jurnal
+      </a>
+      <a href="/admin/journals/new" class="{{ 'active' if active == 'new' }}">
+        <span class="nav-ico">＋</span> Tambah Jurnal
+      </a>
+      <a href="/admin/users" class="{{ 'active' if active == 'users' }}">
+        <span class="nav-ico">👥</span> Kelola User
+      </a>
+    </nav>
+    <div class="sidebar-foot">
+      {% if admin %}<div class="sidebar-user">👤 {{ admin.username }}</div>{% endif %}
+      <form action="/admin/logout" method="post">
+        <button type="submit" class="btn-logout">⏻ Logout</button>
+      </form>
+    </div>
+  </aside>
+
+  <main class="admin-main">
+    <header class="admin-topbar">
+      <h1>{% block heading %}{% endblock %}</h1>
+      <a href="/" class="link-public" target="_blank">Lihat situs publik ↗</a>
+    </header>
+    <div class="admin-content">
+      {% block content %}{% endblock %}
+    </div>
+  </main>
+
+  <script src="/static/js/main.js"></script>
+  {% block scripts %}{% endblock %}
+</body>
+</html>

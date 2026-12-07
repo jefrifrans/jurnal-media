@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Daftar · Rahwana</title>
+  <link rel="stylesheet" href="/static/css/style.css">
+</head>
+<body class="login-page">
+  <div class="login-card">
+    <div class="login-brand">
+      <span class="brand-mark">R</span>
+      <h1>Buat Akun</h1>
+      <p>Simpan bookmark & pencarian favoritmu</p>
+    </div>
+    {% if error %}<div class="alert-error">{{ error }}</div>{% endif %}
+    <form action="/daftar" method="post" class="login-form">
+      <label>
+        Nama lengkap
+        <input type="text" name="nama_lengkap" required autofocus value="{{ values.nama_lengkap or '' }}">
+      </label>
+      <label>
+        Email
+        <input type="email" name="email" required autocomplete="email" value="{{ values.email or '' }}">
+      </label>
+      <label>
+        Password
+        <input type="password" name="password" required minlength="6" autocomplete="new-password">
+        <small class="field-hint">Minimal 6 karakter.</small>
+      </label>
+      <button type="submit" class="btn btn-primary btn-block">Daftar</button>
+    </form>
+    <p class="login-alt">Sudah punya akun? <a href="/masuk">Masuk di sini</a></p>
+    <a href="/cari" class="login-back">← Kembali ke pencarian</a>
+  </div>
+</body>
+</html>

@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Bookmark saya · Rahwana</title>
+  <link rel="stylesheet" href="/static/css/style.css">
+</head>
+<body class="public">
+  {% include "user/_header.html" %}
+
+  <main class="results-region account-wrap">
+    <div class="account-head">
+      <h1>Bookmark saya</h1>
+      <nav class="account-tabs">
+        <a href="/akun/bookmark" class="is-active">★ Bookmark</a>
+        <a href="/akun/riwayat">Riwayat pencarian</a>
+      </nav>
+    </div>
+
+    {% if journals %}
+    <div class="card-grid">
+      {% for j in journals %}
+      <a class="journal-card" href="/journals/{{ j.id }}">
+        <div class="card-cover">
+          {% if j.cover_image %}
+          <img src="/static/uploads/covers/{{ j.cover_image }}" alt="Cover {{ j.nama_jurnal }}" loading="lazy">
+          {% else %}
+          <span class="cover-ph-lg">{{ j.nama_jurnal | initials }}</span>
+          {% endif %}
+          {% if j.sinta_score %}<span class="badge sinta sinta-{{ j.sinta_score }} card-badge">{{ j.sinta_score }}</span>{% endif %}
+        </div>
+        <div class="card-body">
+          <h3>{{ j.nama_jurnal }}</h3>
+          {% if j.penerbit %}<p class="card-pub">{{ j.penerbit }}</p>{% endif %}
+        </div>
+      </a>
+      {% endfor %}
+    </div>
+    {% else %}
+    <div class="empty-state">
+      <p>Belum ada bookmark. Buka halaman jurnal dan klik ☆ Bookmark untuk menyimpannya.</p>
+      <a href="/cari" class="btn btn-primary">Cari jurnal</a>
+    </div>
+    {% endif %}
+  </main>
+
+  <footer class="public-footer">
+    <p><strong>Rahwana</strong> · Database Jurnal Ilmiah Indonesia</p>
+  </footer>
+</body>
+</html>

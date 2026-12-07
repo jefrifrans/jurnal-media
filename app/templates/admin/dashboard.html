@@ -1,0 +1,27 @@
+{% extends "admin/base_sidebar.html" %}
+{% block title %}Dashboard{% endblock %}
+{% block heading %}Dashboard{% endblock %}
+{% block content %}
+<div class="stat-grid">
+  <div class="stat-card stat-card--accent">
+    <span class="stat-label">Total Jurnal</span>
+    <span class="stat-value">{{ total }}</span>
+  </div>
+  {% for score in sinta_options %}
+  <div class="stat-card">
+    <span class="badge sinta sinta-{{ score }}">{{ score }}</span>
+    <span class="stat-value">{{ by_sinta.get(score, 0) }}</span>
+    <span class="stat-label">jurnal</span>
+  </div>
+  {% endfor %}
+</div>
+
+{% if by_sinta.get("Tanpa SINTA") %}
+<p class="muted">Ada {{ by_sinta.get("Tanpa SINTA") }} jurnal tanpa SINTA score.</p>
+{% endif %}
+
+<div class="quick-actions">
+  <a href="/admin/journals/new" class="btn btn-primary">＋ Tambah Jurnal</a>
+  <a href="/admin/journals" class="btn btn-ghost">Kelola Daftar Jurnal</a>
+</div>
+{% endblock %}
