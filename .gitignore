@@ -8,8 +8,8 @@ app/static/uploads/covers/*
 !app/static/uploads/covers/.keep
 .rtk
 *.md
+!README.md
 CLAUDE.md
 PRD-Database-Jurnal-Indonesia.md
-README.md
 seed_admin.py
 seed_journals.py
