@@ -2,10 +2,11 @@
 
 Semua akses DB lewat sini supaya router tetap tipis dan mudah dites.
 """
-from sqlalchemy import func, or_, select
+from sqlalchemy import func, or_, select, text
 from sqlalchemy.orm import Session
 
 from . import models
+from .database import IS_SQLITE
 
 # Field jurnal yang boleh di-set dari form (cover ditangani terpisah).
 JOURNAL_FIELDS = (
@@ -38,12 +39,25 @@ def search_journals(
     fee: str | None = None,
     limit: int = 12,
     offset: int = 0,
+    newest: bool = False,
 ) -> tuple[list[models.Journal], int]:
     """Cari jurnal dengan filter + pagination. Mengembalikan (rows, total)."""
     stmt = select(models.Journal)
 
     if q:
-        stmt = stmt.where(models.Journal.nama_jurnal.ilike(f"%{q}%"))
+        q = q.strip()
+        if IS_SQLITE and len(q) >= 3:  # trigram butuh minimal 3 karakter
+            phrase = '"' + q.replace('"', '""') + '"'
+            fts = text("SELECT rowid FROM journals_fts WHERE journals_fts MATCH :m").bindparams(m=phrase)
+            stmt = stmt.where(models.Journal.id.in_(fts))
+        else:
+            like = f"%{q}%"
+            stmt = stmt.where(or_(
+                models.Journal.nama_jurnal.ilike(like),
+                models.Journal.penerbit.ilike(like),
+                models.Journal.issn.ilike(like),
+                models.Journal.e_issn.ilike(like),
+            ))
     if sinta:
         stmt = stmt.where(models.Journal.sinta_score == sinta)
     if bidang:
@@ -61,14 +75,11 @@ def search_journals(
 
     total = db.scalar(select(func.count()).select_from(stmt.subquery())) or 0
 
-    stmt = stmt.order_by(models.Journal.nama_jurnal.asc()).limit(limit).offset(offset)
+    # newest: id autoincrement = urutan input, pakai PK supaya tidak sort 29rb baris.
+    order = models.Journal.id.desc() if newest else models.Journal.nama_jurnal.asc()
+    stmt = stmt.order_by(order).limit(limit).offset(offset)
     rows = list(db.scalars(stmt).all())
     return rows, total
-
-
-def list_journals(db: Session) -> list[models.Journal]:
-    stmt = select(models.Journal).order_by(models.Journal.created_at.desc())
-    return list(db.scalars(stmt).all())
 
 
 def create_journal(db: Session, data: dict, cover_image: str | None) -> models.Journal:

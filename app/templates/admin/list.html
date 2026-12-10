@@ -3,7 +3,11 @@
 {% block heading %}Daftar Jurnal{% endblock %}
 {% block content %}
 <div class="list-head">
-  <span class="muted">{{ journals|length }} jurnal</span>
+  <form method="get" action="/admin/journals" class="admin-search">
+    <input type="search" name="q" value="{{ q }}" placeholder="Cari nama, penerbit, ISSN…" aria-label="Cari jurnal">
+    <button class="btn btn-ghost btn-sm">Cari</button>
+  </form>
+  <span class="muted">{{ "{:,}".format(total).replace(",", ".") }} jurnal</span>
   <a href="/admin/journals/new" class="btn btn-primary">＋ Tambah Jurnal</a>
 </div>
 
@@ -44,6 +48,21 @@
       {% endfor %}
     </tbody>
   </table>
+</div>
+{% if pages > 1 %}
+{% set qs = ("q=" ~ (q | urlencode) ~ "&") if q else "" %}
+<nav class="pagination" aria-label="Halaman">
+  {% if page > 1 %}<a class="btn btn-ghost btn-sm" href="?{{ qs }}page=1">« Awal</a>
+  <a class="btn btn-ghost btn-sm" href="?{{ qs }}page={{ page - 1 }}">‹ Sebelumnya</a>{% endif %}
+  <span class="page-indicator">Halaman {{ page }} dari {{ pages }}</span>
+  {% if page < pages %}<a class="btn btn-ghost btn-sm" href="?{{ qs }}page={{ page + 1 }}">Berikutnya ›</a>
+  <a class="btn btn-ghost btn-sm" href="?{{ qs }}page={{ pages }}">Akhir »</a>{% endif %}
+</nav>
+{% endif %}
+{% elif q %}
+<div class="empty-state">
+  <p>Tidak ada jurnal yang cocok dengan “{{ q }}”.</p>
+  <a href="/admin/journals" class="btn btn-ghost">Tampilkan semua</a>
 </div>
 {% else %}
 <div class="empty-state">

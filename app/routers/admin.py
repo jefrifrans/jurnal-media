@@ -4,7 +4,7 @@ Halaman HTML (/admin/*) pakai dependency require_login → redirect ke login.
 Endpoint API (/api/journals*) juga wajib login → 401 jika belum.
 """
 from fastapi import (
-    APIRouter, Depends, Form, HTTPException, Request, UploadFile,
+    APIRouter, Depends, Form, HTTPException, Query, Request, UploadFile,
 )
 from fastapi.responses import HTMLResponse, JSONResponse, RedirectResponse
 from sqlalchemy.orm import Session
@@ -17,6 +17,7 @@ from ..utils import upload
 router = APIRouter(tags=["admin"])
 
 SINTA_OPTIONS = ["S1", "S2", "S3", "S4", "S5", "S6"]
+ADMIN_PAGE_SIZE = 50
 
 
 # ---------- Auth ----------
@@ -89,13 +90,23 @@ def dashboard(
 @router.get("/admin/journals", response_class=HTMLResponse)
 def journals_list(
     request: Request,
+    q: str | None = None,
+    page: int = Query(1, ge=1),
     admin=Depends(auth.require_login),
     db: Session = Depends(get_db),
 ):
+    q = (q or "").strip() or None
+    rows, total = crud.search_journals(
+        db, q=q, limit=ADMIN_PAGE_SIZE, offset=(page - 1) * ADMIN_PAGE_SIZE, newest=True,
+    )
+    pages = max(1, -(-total // ADMIN_PAGE_SIZE))
     return templates.TemplateResponse(
         request,
         "admin/list.html",
-        {"admin": admin, "active": "journals", "journals": crud.list_journals(db)},
+        {
+            "admin": admin, "active": "journals", "journals": rows,
+            "total": total, "q": q or "", "page": page, "pages": pages,
+        },
     )
 
 
