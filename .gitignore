@@ -13,3 +13,6 @@ CLAUDE.md
 PRD-Database-Jurnal-Indonesia.md
 seed_admin.py
 seed_journals.py
+# Data hasil scraper Garuda (besar, tidak di-commit)
+covers/
+*.db.bak*
