@@ -19,7 +19,7 @@
 
 <body class="public landing">
   <header class="public-header">
-    <a href="/" class="site-brand"><span class="brand-mark">R</span> Rahwana</a>
+    <a href="/" class="site-brand"><img src="/static/img/rahwana-logo.png" alt="Rahwana" class="brand-mark"> Rahwana</a>
     <nav class="lp-nav">
       <a href="/cari" class="lp-nav-link">Cari Jurnal</a>
       {% if current_user %}
@@ -131,5 +131,7 @@
   </footer>
 
   <script src="/static/js/main.js"></script>
+  <script type="module" src="/static/js/rahwana3d.js"></script>
+  {% include "user/_wa.html" %}
 </body>
 </html>

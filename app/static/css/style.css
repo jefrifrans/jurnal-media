@@ -40,8 +40,7 @@ h1, h2, h3 { line-height: 1.2; letter-spacing: -.01em; }
 .brand-mark {
   display: inline-flex; align-items: center; justify-content: center;
   width: 34px; height: 34px; border-radius: 9px;
-  background: linear-gradient(135deg, var(--accent), var(--coffee));
-  color: #fff; font-weight: 800; font-size: .85rem; letter-spacing: .02em;
+  object-fit: cover; background: var(--card); border: 1px solid var(--line);
   flex: none;
 }
 
@@ -420,7 +419,15 @@ body.admin { display: flex; min-height: 100vh; background: var(--cream); }
   margin-bottom: 1.4rem; /* ruang untuk caption */
   mix-blend-mode: multiply; /* latar putih PNG melebur ke panel krem */
 }
+/* versi 3D (js/rahwana3d.js): canvas menggantikan <img> setelah siap */
+.lp-kayon-3d {
+  position: absolute; inset: 0; width: 100%; height: 100%; z-index: 1;
+  cursor: grab; touch-action: pan-y;
+}
+.lp-kayon-3d:active { cursor: grabbing; }
+.lp-kayon-panel.is-3d .lp-kayon { visibility: hidden; }
 .lp-kayon-caption {
+  z-index: 2;
   position: absolute; bottom: 1.1rem; left: 0; right: 0; text-align: center;
   font-size: .74rem; letter-spacing: .12em; text-transform: uppercase; color: var(--gold);
 }
@@ -565,3 +572,17 @@ body.admin { display: flex; min-height: 100vh; background: var(--cream); }
 .login-alt { text-align: center; font-size: .9rem; color: var(--ink-soft); margin-top: 1rem; }
 .login-alt a { color: var(--coffee); font-weight: 600; }
 .field-hint { display: block; color: var(--ink-soft); font-size: .78rem; margin-top: .3rem; }
+
+/* ---------- Tombol WhatsApp mengambang ---------- */
+.wa-float {
+  position: fixed; right: 1.25rem; bottom: 1.25rem; z-index: 1000;
+  display: inline-flex; align-items: center; gap: .55rem;
+  padding: .7rem 1.1rem .7rem .8rem; border-radius: 999px;
+  background: #25d366; color: #fff; font-weight: 700; font-size: .9rem;
+  box-shadow: 0 6px 20px rgba(0, 0, 0, .2); transition: transform .2s, box-shadow .2s;
+}
+.wa-float:hover { color: #fff; text-decoration: none; transform: translateY(-2px); box-shadow: 0 10px 26px rgba(0, 0, 0, .25); }
+@media (max-width: 600px) {
+  .wa-float { padding: .8rem; }
+  .wa-float-label { display: none; }
+}
