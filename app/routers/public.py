@@ -1,4 +1,10 @@
-"""Router area publik: pencarian & detail jurnal (tanpa login)."""
+"""Router area publik: pencarian & detail jurnal.
+
+Pengunjung tanpa login dapat FREE_SEARCHES pencarian (maks FREE_PAGES halaman
+scroll); setelah itu hasil diganti ajakan daftar/masuk (dicek di server).
+"""
+from urllib.parse import urlencode
+
 from fastapi import APIRouter, Depends, Query, Request
 from fastapi.responses import HTMLResponse
 from sqlalchemy.orm import Session
@@ -10,6 +16,8 @@ from ..templating import templates
 router = APIRouter(tags=["public"])
 
 PAGE_SIZE = 12
+FREE_SEARCHES = 1  # pencarian ber-kata-kunci/filter gratis per sesi (cookie, 8 jam)
+FREE_PAGES = 3     # halaman infinite scroll gratis
 
 BIDANG_OPTIONS = [
     "Teknik", "Sains", "Kedokteran", "Sosial Humaniora",
@@ -75,6 +83,18 @@ def api_search(
     db: Session = Depends(get_db),
 ):
     """Kembalikan potongan HTML grid hasil (dipanggil via fetch dari search.html)."""
+    filters = {k: v.strip() for k, v in {"q": q, "sinta": sinta, "bidang": bidang, "fee": fee}.items() if v and v.strip()}
+    logged_in = auth.get_current_user(request, db) or auth.get_current_admin(request, db)
+    if not logged_in:
+        used = request.session.get("free_searches", [])
+        key = urlencode(sorted(filters.items()))
+        over_search = bool(key) and key not in used and len(used) >= FREE_SEARCHES
+        if over_search or page > FREE_PAGES:
+            next_url = "/cari" + ("?" + urlencode(filters) if filters else "")
+            return templates.TemplateResponse(request, "user/_wall.html", {"next": next_url})
+        if key and key not in used:
+            request.session["free_searches"] = used + [key]
+
     offset = (page - 1) * PAGE_SIZE
     rows, total = crud.search_journals(
         db, q=q, sinta=sinta, bidang=bidang, fee=fee,

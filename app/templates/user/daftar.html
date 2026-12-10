@@ -15,6 +15,7 @@
     </div>
     {% if error %}<div class="alert-error">{{ error }}</div>{% endif %}
     <form action="/daftar" method="post" class="login-form">
+      <input type="hidden" name="next" value="{{ next }}">
       <label>
         Nama lengkap
         <input type="text" name="nama_lengkap" required autofocus value="{{ values.nama_lengkap or '' }}">
@@ -30,7 +31,7 @@
       </label>
       <button type="submit" class="btn btn-primary btn-block">Daftar</button>
     </form>
-    <p class="login-alt">Sudah punya akun? <a href="/masuk">Masuk di sini</a></p>
+    <p class="login-alt">Sudah punya akun? <a href="/masuk?next={{ next | urlencode }}">Masuk di sini</a></p>
     <a href="/cari" class="login-back">← Kembali ke pencarian</a>
   </div>
   {% include "user/_wa.html" %}

@@ -78,6 +78,8 @@
         const tpl = document.createElement("template");
         tpl.innerHTML = await res.text();
         if (my !== gen) return;
+        const wall = tpl.content.querySelector(".js-wall"); // kuota gratis habis
+        if (wall) { sentinel.replaceWith(wall); return; }
         results.querySelector(".card-grid").append(...tpl.content.querySelectorAll(".journal-card"));
         const next = tpl.content.querySelector(".js-more");
         if (next) { sentinel.replaceWith(next); watchSentinel(); } else sentinel.remove();

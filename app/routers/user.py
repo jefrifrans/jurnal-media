@@ -15,16 +15,25 @@ from ..templating import templates
 router = APIRouter(tags=["user"])
 
 MIN_PASSWORD = 6
+DEFAULT_NEXT = "/akun/bookmark"
+
+
+def safe_next(url: str | None) -> str:
+    """Tujuan setelah login: hanya path internal (cegah open redirect ke situs lain)."""
+    if url and url.startswith("/") and not url.startswith("//") and "\\" not in url:
+        return url
+    return DEFAULT_NEXT
 
 
 # ---------- Registrasi ----------
 
 @router.get("/daftar", response_class=HTMLResponse)
-def register_form(request: Request, db: Session = Depends(get_db)):
+def register_form(request: Request, next: str | None = None, db: Session = Depends(get_db)):
+    next = safe_next(next)
     if auth.get_current_user(request, db):
-        return RedirectResponse("/akun/bookmark", status_code=303)
+        return RedirectResponse(next, status_code=303)
     return templates.TemplateResponse(
-        request, "user/daftar.html", {"error": None, "values": {}}
+        request, "user/daftar.html", {"error": None, "values": {}, "next": next}
     )
 
 
@@ -34,15 +43,17 @@ def register_submit(
     nama_lengkap: str = Form(...),
     email: str = Form(...),
     password: str = Form(...),
+    next: str | None = Form(None),
     db: Session = Depends(get_db),
 ):
+    next = safe_next(next)
     nama_lengkap, email = nama_lengkap.strip(), email.strip().lower()
     values = {"nama_lengkap": nama_lengkap, "email": email}
 
     def fail(msg: str):
         return templates.TemplateResponse(
             request, "user/daftar.html",
-            {"error": msg, "values": values}, status_code=400,
+            {"error": msg, "values": values, "next": next}, status_code=400,
         )
 
     if not nama_lengkap or not email:
@@ -59,16 +70,17 @@ def register_submit(
         return fail("Email sudah terdaftar.")
 
     auth.login_user_session(request, user)
-    return RedirectResponse("/akun/bookmark", status_code=303)
+    return RedirectResponse(next, status_code=303)
 
 
 # ---------- Login / Logout ----------
 
 @router.get("/masuk", response_class=HTMLResponse)
-def login_form(request: Request, db: Session = Depends(get_db)):
+def login_form(request: Request, next: str | None = None, db: Session = Depends(get_db)):
+    next = safe_next(next)
     if auth.get_current_user(request, db):
-        return RedirectResponse("/akun/bookmark", status_code=303)
-    return templates.TemplateResponse(request, "user/masuk.html", {"error": None})
+        return RedirectResponse(next, status_code=303)
+    return templates.TemplateResponse(request, "user/masuk.html", {"error": None, "next": next})
 
 
 @router.post("/masuk", response_class=HTMLResponse)
@@ -76,14 +88,16 @@ def login_submit(
     request: Request,
     email: str = Form(...),
     password: str = Form(...),
+    next: str | None = Form(None),
     db: Session = Depends(get_db),
 ):
+    next = safe_next(next)
     key = f"user:{auth.client_ip(request)}"  # terpisah dari throttle admin
     wait = auth.login_blocked(key)
     if wait:
         return templates.TemplateResponse(
             request, "user/masuk.html",
-            {"error": f"Terlalu banyak percobaan. Coba lagi dalam {wait} detik."},
+            {"error": f"Terlalu banyak percobaan. Coba lagi dalam {wait} detik.", "next": next},
             status_code=429,
         )
     user = auth.authenticate_user(db, email.strip().lower(), password)
@@ -91,11 +105,11 @@ def login_submit(
         auth.record_login_failure(key)
         return templates.TemplateResponse(
             request, "user/masuk.html",
-            {"error": "Email atau password salah."}, status_code=401,
+            {"error": "Email atau password salah.", "next": next}, status_code=401,
         )
     auth.reset_login_attempts(key)
     auth.login_user_session(request, user)
-    return RedirectResponse("/akun/bookmark", status_code=303)
+    return RedirectResponse(next, status_code=303)
 
 
 @router.post("/keluar")
