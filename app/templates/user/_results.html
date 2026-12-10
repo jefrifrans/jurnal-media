@@ -25,13 +25,8 @@
   {% endfor %}
 </div>
 
-{% if has_prev or has_next %}
-<div class="pagination">
-  <button class="btn btn-ghost btn-sm js-page" data-page="{{ page - 1 }}" {{ 'disabled' if not has_prev }}>← Sebelumnya</button>
-  <span class="page-indicator">Halaman {{ page }}</span>
-  <button class="btn btn-ghost btn-sm js-page" data-page="{{ page + 1 }}" {{ 'disabled' if not has_next }}>Berikutnya →</button>
-</div>
-{% endif %}
+{# Infinite scroll: main.js memuat halaman berikutnya saat sentinel terlihat. #}
+{% if has_next %}<div class="results-loading js-more" data-page="{{ page + 1 }}">Memuat jurnal…</div>{% endif %}
 {% else %}
 <div class="empty-state">
   <p>Tidak ada jurnal yang cocok dengan pencarianmu.</p>

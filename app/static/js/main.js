@@ -32,27 +32,64 @@
     const sinta = document.getElementById("sinta");
     const bidang = document.getElementById("bidang");
     const fee = document.getElementById("fee");
-    let page = 1;
-    let timer = null;
+    let gen = 0; // naik tiap filter berubah → respons lama (basi) dibuang
 
-    async function load() {
-      const params = new URLSearchParams();
-      if (q.value.trim()) params.set("q", q.value.trim());
-      if (sinta.value) params.set("sinta", sinta.value);
-      if (bidang.value) params.set("bidang", bidang.value);
-      if (fee.value) params.set("fee", fee.value);
-      params.set("page", page);
-      results.setAttribute("aria-busy", "true");
-      try {
-        const res = await fetch(`${endpoint}?${params}`);
-        results.innerHTML = await res.text();
-      } catch (e) {
-        results.innerHTML = '<div class="empty-state">Gagal memuat data. Coba lagi.</div>';
-      }
-      results.removeAttribute("aria-busy");
+    function params(page) {
+      const p = new URLSearchParams();
+      if (q.value.trim()) p.set("q", q.value.trim());
+      if (sinta.value) p.set("sinta", sinta.value);
+      if (bidang.value) p.set("bidang", bidang.value);
+      if (fee.value) p.set("fee", fee.value);
+      p.set("page", page);
+      return p;
     }
 
-    function reload() { page = 1; load(); }
+    // Infinite scroll: saat sentinel .js-more terlihat, ambil halaman berikutnya.
+    const observer = new IntersectionObserver((entries) => {
+      entries.forEach((en) => { if (en.isIntersecting) loadMore(en.target); });
+    }, { rootMargin: "600px" }); // mulai muat sebelum benar-benar mentok bawah
+
+    function watchSentinel() {
+      const s = results.querySelector(".js-more");
+      if (s) observer.observe(s);
+    }
+
+    async function load() {
+      const my = ++gen;
+      observer.disconnect();
+      results.setAttribute("aria-busy", "true");
+      try {
+        const res = await fetch(`${endpoint}?${params(1)}`);
+        const html = await res.text();
+        if (my !== gen) return;
+        results.innerHTML = html;
+        watchSentinel();
+      } catch (e) {
+        if (my === gen) results.innerHTML = '<div class="empty-state">Gagal memuat data. Coba lagi.</div>';
+      }
+      if (my === gen) results.removeAttribute("aria-busy");
+    }
+
+    async function loadMore(sentinel) {
+      observer.unobserve(sentinel);
+      const my = gen;
+      try {
+        const res = await fetch(`${endpoint}?${params(sentinel.dataset.page)}`);
+        const tpl = document.createElement("template");
+        tpl.innerHTML = await res.text();
+        if (my !== gen) return;
+        results.querySelector(".card-grid").append(...tpl.content.querySelectorAll(".journal-card"));
+        const next = tpl.content.querySelector(".js-more");
+        if (next) { sentinel.replaceWith(next); watchSentinel(); } else sentinel.remove();
+      } catch (e) {
+        if (my !== gen) return;
+        // Gagal: jadikan tombol "coba lagi" supaya user tidak mentok.
+        sentinel.innerHTML = '<button type="button" class="btn btn-ghost btn-sm">Gagal memuat. Coba lagi</button>';
+        sentinel.querySelector("button").onclick = () => { sentinel.textContent = "Memuat jurnal…"; loadMore(sentinel); };
+      }
+    }
+
+    function reload() { load(); }
     function debounced() { clearTimeout(timer); timer = setTimeout(reload, 300); }
 
     q.addEventListener("input", debounced);
@@ -68,15 +105,6 @@
         if (!active) chip.classList.add("is-active");
         reload();
       });
-    });
-
-    // Pagination (event delegation — tombol dirender ulang tiap load).
-    results.addEventListener("click", (e) => {
-      const btn = e.target.closest(".js-page");
-      if (!btn || btn.disabled) return;
-      page = parseInt(btn.dataset.page, 10);
-      load();
-      window.scrollTo({ top: results.offsetTop - 20, behavior: "smooth" });
     });
 
     // Prefill filter dari query string (mis. datang dari /cari?bidang=Teknik).
@@ -146,6 +174,37 @@
       submitBtn.disabled = false;
       submitBtn.textContent = form.dataset.method === "PUT" ? "Simpan Perubahan" : "Simpan Jurnal";
     });
+  }
+
+  /* ---------- Infinite scroll tabel admin ---------- */
+  // Halaman server-rendered: ambil halaman berikutnya, tempel <tr>-nya ke tabel.
+  const pager = document.querySelector(".js-pager");
+  const tbody = document.querySelector(".data-table tbody");
+  if (pager && tbody) {
+    const sentinel = document.createElement("div");
+    sentinel.className = "results-loading";
+    sentinel.textContent = "Memuat jurnal…";
+    let next = pager.dataset.next;
+    pager.replaceWith(sentinel);
+
+    const observer = new IntersectionObserver(async (entries) => {
+      if (!entries[0].isIntersecting || !next) return;
+      const url = next;
+      next = null; // kunci: cegah fetch ganda selama memuat
+      try {
+        const doc = new DOMParser().parseFromString(await (await fetch(url)).text(), "text/html");
+        tbody.append(...doc.querySelectorAll(".data-table tbody tr"));
+        next = doc.querySelector(".js-pager")?.dataset.next || null;
+      } catch (e) {
+        next = url; // coba lagi saat sentinel terlihat berikutnya
+        sentinel.textContent = "Gagal memuat. Scroll lagi untuk mencoba.";
+        return;
+      }
+      if (!next) { observer.disconnect(); sentinel.remove(); return; }
+      // Sentinel masih terlihat (layar tinggi)? observe ulang supaya callback terpicu lagi.
+      observer.unobserve(sentinel); observer.observe(sentinel);
+    }, { rootMargin: "600px" });
+    if (next) observer.observe(sentinel); else sentinel.remove();
   }
 
   /* ---------- Hapus jurnal ---------- */

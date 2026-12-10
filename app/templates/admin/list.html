@@ -51,7 +51,8 @@
 </div>
 {% if pages > 1 %}
 {% set qs = ("q=" ~ (q | urlencode) ~ "&") if q else "" %}
-<nav class="pagination" aria-label="Halaman">
+{# js-pager: main.js mengubahnya jadi infinite scroll; tautan tetap jalan tanpa JS. #}
+<nav class="pagination js-pager" aria-label="Halaman"{% if page < pages %} data-next="?{{ qs }}page={{ page + 1 }}"{% endif %}>
   {% if page > 1 %}<a class="btn btn-ghost btn-sm" href="?{{ qs }}page=1">« Awal</a>
   <a class="btn btn-ghost btn-sm" href="?{{ qs }}page={{ page - 1 }}">‹ Sebelumnya</a>{% endif %}
   <span class="page-indicator">Halaman {{ page }} dari {{ pages }}</span>
