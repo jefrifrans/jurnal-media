@@ -35,7 +35,13 @@
           {% if journal.e_issn %}<div><dt>E-ISSN</dt><dd>{{ journal.e_issn }}</dd></div>{% endif %}
           {% if journal.frequency %}<div><dt>Frekuensi</dt><dd>{{ journal.frequency }}</dd></div>{% endif %}
           {% if journal.akreditasi_no %}<div><dt>SK Akreditasi</dt><dd>{{ journal.akreditasi_no }}</dd></div>{% endif %}
-          {% if journal.contact_person %}<div><dt>Contact Person</dt><dd>{{ journal.contact_person }}{% if journal.contact_info %} · {{ journal.contact_info }}{% endif %}</dd></div>{% endif %}
+          {% if journal.contact_person %}<div><dt>Contact Person</dt><dd>{{ journal.contact_person }}</dd></div>{% endif %}
+          {% set c = journal.contact_info | contacts %}
+          {% for label, key, ext in [("WhatsApp", "wa", True), ("Telepon", "tel", False), ("Email", "email", False)] if c[key] %}
+          <div><dt>{{ label }}</dt><dd class="contact-links">
+            {% for text, href in c[key] %}<a href="{{ href }}" class="contact-link"{% if ext %} target="_blank" rel="noopener"{% endif %}>{{ text }}</a>{% endfor %}
+          </dd></div>
+          {% endfor %}
         </dl>
 
         <div class="detail-actions">
